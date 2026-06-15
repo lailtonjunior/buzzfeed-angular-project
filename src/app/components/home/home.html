@@ -1,0 +1,134 @@
+<main class="home-page anim-fade-in">
+  <div class="container">
+    
+    <!-- Hero Featured Banner (Only shown when not searching) -->
+    @if (!buzzService.searchQuery() && activeFilter() === 'all' && featuredItem()) {
+      <section class="hero-section anim-slide-up">
+        <div class="hero-card" [style.background-image]="'linear-gradient(to top, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.3) 100%), url(' + featuredItem()?.imageUrl + ')'">
+          <div class="hero-content">
+            <span class="badge badge-red hero-badge">EM DESTAQUE 🔥</span>
+            <h1 class="hero-title">{{ featuredItem()?.title }}</h1>
+            <p class="hero-desc">{{ featuredItem()?.description }}</p>
+            <div class="hero-meta">
+              <span class="hero-author">Por <b>{{ featuredItem()?.author }}</b></span>
+              <span class="hero-divider">•</span>
+              <span class="hero-date">{{ featuredItem()?.createdAt }}</span>
+            </div>
+            @if (featuredItem()?.type === 'quiz') {
+              <a [routerLink]="['/quiz', featuredItem()?.id]" class="hero-btn">Jogar Quiz Agora ⚡</a>
+            } @else {
+              <a [routerLink]="['/artigo', featuredItem()?.id]" class="hero-btn">Ler Artigo 📖</a>
+            }
+          </div>
+        </div>
+      </section>
+    }
+
+    <!-- Main Layout Grid (Feed + Sidebar) -->
+    <div class="layout-main">
+      
+      <!-- Feed Area -->
+      <div class="feed-area">
+        
+        <!-- Category Filters -->
+        <div class="filter-bar">
+          <button (click)="setFilter('all')" [class.active]="activeFilter() === 'all'" class="filter-pill">Tudo</button>
+          <button (click)="setFilter('quizzes')" [class.active]="activeFilter() === 'quizzes'" class="filter-pill">Quizzes</button>
+          <button (click)="setFilter('listicles')" [class.active]="activeFilter() === 'listicles'" class="filter-pill">Artigos</button>
+        </div>
+
+        @if (buzzService.searchQuery()) {
+          <h2 class="search-title">Resultados para: <span>"{{ buzzService.searchQuery() }}"</span></h2>
+        }
+
+        <!-- Feed Card Grid -->
+        @if (filteredItems().length > 0) {
+          <div class="grid-feed">
+            @for (item of filteredItems(); track item.id) {
+              <article class="feed-card anim-pop-in">
+                <!-- Card Header Image -->
+                <div class="card-img-wrapper">
+                  <img [src]="item.imageUrl" [alt]="item.title" class="card-img" loading="lazy">
+                  <!-- Type Badge Overlay -->
+                  <div class="card-badge-overlay">
+                    @if (item.type === 'quiz') {
+                      <span class="badge badge-yellow">
+                        {{ item.quizType === 'personality' ? '🧠 Personalidade' : '🏆 Trivia' }}
+                      </span>
+                    } @else {
+                      <span class="badge badge-blue">📝 Artigo</span>
+                    }
+                  </div>
+                </div>
+
+                <!-- Card Body -->
+                <div class="card-body">
+                  <span class="card-tag">{{ item.category | uppercase }}</span>
+                  <h3 class="card-title">
+                    @if (item.type === 'quiz') {
+                      <a [routerLink]="['/quiz', item.id]">{{ item.title }}</a>
+                    } @else {
+                      <a [routerLink]="['/artigo', item.id]">{{ item.title }}</a>
+                    }
+                  </h3>
+                  <p class="card-desc">{{ item.description }}</p>
+                </div>
+
+                <!-- Card Footer -->
+                <div class="card-footer">
+                  <div class="card-meta">
+                    <span class="card-author">Por <b>{{ item.author }}</b></span>
+                    <span class="card-date">{{ item.createdAt }}</span>
+                  </div>
+                  <div class="card-reactions-indicator">
+                    <span class="reaction-icon">🔥</span>
+                    <span class="reaction-text">{{ item.totalReactions }}</span>
+                  </div>
+                </div>
+              </article>
+            }
+          </div>
+        } @else {
+          <!-- Empty State -->
+          <div class="empty-state anim-slide-up">
+            <div class="empty-icon">😢</div>
+            <h3>Poxa, não encontramos nada correspondente</h3>
+            <p>Tente buscar por termos mais genéricos ou confira nossos quizzes clássicos!</p>
+            <button (click)="buzzService.searchQuery.set('')" class="empty-btn">Limpar Busca</button>
+          </div>
+        }
+      </div>
+
+      <!-- Sidebar -->
+      <aside class="sidebar-area">
+        
+        <!-- Call to action: Create Quiz -->
+        <div class="cta-card">
+          <div class="cta-glow"></div>
+          <h3>Criar seu próprio Quiz! 🌟</h3>
+          <p>Tem uma ideia incrível de teste? Crie seu quiz personalizado e compartilhe com os amigos na hora!</p>
+          <a routerLink="/criar" class="cta-btn">Montar meu Quiz ⚡</a>
+        </div>
+
+        <!-- Hot Quizzes List -->
+        <div class="sidebar-widget">
+          <h3 class="widget-title">Quizzes em Alta 🔥</h3>
+          <ul class="hot-list">
+            @for (quiz of hotQuizzes(); track quiz.id; let idx = $index) {
+              <li class="hot-item">
+                <span class="hot-number">{{ idx + 1 }}</span>
+                <div class="hot-content">
+                  <h4 class="hot-quiz-title">
+                    <a [routerLink]="['/quiz', quiz.id]">{{ quiz.title }}</a>
+                  </h4>
+                  <span class="hot-quiz-author">Por {{ quiz.author }}</span>
+                </div>
+              </li>
+            }
+          </ul>
+        </div>
+      </aside>
+
+    </div>
+  </div>
+</main>

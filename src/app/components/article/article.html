@@ -1,0 +1,170 @@
+<div class="article-page anim-fade-in">
+  <div class="container container-article">
+    
+    @if (!article()) {
+      <!-- Article not found -->
+      <div class="article-not-found anim-slide-up">
+        <h2>Artigo não encontrado 😢</h2>
+        <p>Esse artigo pode ter sido removido ou o link está incorreto.</p>
+        <a routerLink="/" class="back-btn">Voltar para a Home</a>
+      </div>
+    } @else {
+      
+      <!-- Article Header -->
+      <header class="article-header">
+        <span class="badge badge-blue">{{ article()?.category | uppercase }}</span>
+        <h1>{{ article()?.title }}</h1>
+        <p class="article-desc">{{ article()?.description }}</p>
+        
+        <div class="article-author-info">
+          <img [src]="'https://api.dicebear.com/7.x/pixel-art/svg?seed=' + article()?.author" alt="Avatar Autor" class="author-avatar">
+          <div class="author-details">
+            <span class="author-name">Por <b>{{ article()?.author }}</b></span>
+            <span class="article-date">Publicado em {{ article()?.createdAt }}</span>
+          </div>
+        </div>
+
+        <div class="header-image-wrapper">
+          <img [src]="article()?.imageUrl" [alt]="article()?.title" class="header-img">
+        </div>
+      </header>
+
+      <!-- Article Content Blocks -->
+      <article class="article-content">
+        @for (block of article()?.content; track $index) {
+          @if (block.type === 'text') {
+            <p class="content-text">{{ block.text }}</p>
+          } @else if (block.type === 'image') {
+            <div class="content-image-wrapper">
+              <img [src]="block.imageUrl" alt="Imagem do Artigo" class="content-img">
+            </div>
+          } @else if (block.type === 'list-item') {
+            <div class="content-list-item anim-slide-up">
+              <h3 class="list-item-title">{{ block.title }}</h3>
+              <p class="list-item-text">{{ block.text }}</p>
+            </div>
+          }
+        }
+      </article>
+
+      <!-- Interactive Poll Section -->
+      @if (article()?.poll; as poll) {
+        <section class="poll-section anim-slide-up">
+          <div class="poll-header">
+            <span class="poll-badge">ENQUETE BUZZFEED 📊</span>
+            <h3 class="poll-question">{{ poll.question }}</h3>
+          </div>
+          
+          <div class="poll-body">
+            @if (!hasVoted()) {
+              <!-- Voting Buttons -->
+              <div class="poll-options-list">
+                @for (opt of poll.options; track opt.id) {
+                  <button (click)="submitVote(opt.id)" class="poll-vote-btn">
+                    {{ opt.text }}
+                  </button>
+                }
+              </div>
+            } @else {
+              <!-- Voting Results (Animated Progress Bars) -->
+              <div class="poll-results-list">
+                @for (opt of poll.options; track opt.id) {
+                  <div class="poll-result-bar-wrapper">
+                    <div class="poll-result-label">
+                      <span>{{ opt.text }}</span>
+                      <span class="poll-percent-val">{{ getOptionPercent(opt.votes) }}% ({{ opt.votes }} votos)</span>
+                    </div>
+                    <div class="poll-result-track">
+                      <div class="poll-result-fill" [style.width.%]="getOptionPercent(opt.votes)"></div>
+                    </div>
+                  </div>
+                }
+              </div>
+            }
+          </div>
+        </section>
+      }
+
+      <!-- Reactions Panel -->
+      <section class="reactions-section">
+        <h3 class="section-title">O que você achou disso? Deixe sua reação! 👇</h3>
+        <div class="reactions-grid">
+          <button (click)="react('lol')" class="reaction-btn lol">
+            <span class="reaction-emoji">😂</span>
+            <span class="reaction-name">LOL</span>
+            <span class="reaction-count">{{ article()?.reactions?.['lol'] || 0 }}</span>
+          </button>
+          <button (click)="react('omfg')" class="reaction-btn omfg">
+            <span class="reaction-emoji">😲</span>
+            <span class="reaction-name">OMFG</span>
+            <span class="reaction-count">{{ article()?.reactions?.['omfg'] || 0 }}</span>
+          </button>
+          <button (click)="react('cute')" class="reaction-btn cute">
+            <span class="reaction-emoji">😍</span>
+            <span class="reaction-name">CUTE</span>
+            <span class="reaction-count">{{ article()?.reactions?.['cute'] || 0 }}</span>
+          </button>
+          <button (click)="react('win')" class="reaction-btn win">
+            <span class="reaction-emoji">🏆</span>
+            <span class="reaction-name">WIN</span>
+            <span class="reaction-count">{{ article()?.reactions?.['win'] || 0 }}</span>
+          </button>
+          <button (click)="react('wtf')" class="reaction-btn wtf">
+            <span class="reaction-emoji">🧐</span>
+            <span class="reaction-name">WTF</span>
+            <span class="reaction-count">{{ article()?.reactions?.['wtf'] || 0 }}</span>
+          </button>
+          <button (click)="react('fail')" class="reaction-btn fail">
+            <span class="reaction-emoji">🤦</span>
+            <span class="reaction-name">FAIL</span>
+            <span class="reaction-count">{{ article()?.reactions?.['fail'] || 0 }}</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Comments Section -->
+      <section class="comments-section">
+        <h3 class="section-title">Comentários ({{ article()?.comments?.length || 0 }})</h3>
+        
+        <!-- Add Comment Form -->
+        <form (submit)="submitComment(); $event.preventDefault()" class="comment-form">
+          <div class="form-row">
+            <input type="text" [(ngModel)]="commentAuthor" name="author" placeholder="Seu nome (Opcional)" class="comment-input-author">
+          </div>
+          <div class="form-row">
+            <textarea [(ngModel)]="commentText" name="content" placeholder="Escreva o seu comentário aqui..." rows="3" class="comment-input-text" required></textarea>
+          </div>
+          <button type="submit" class="comment-submit-btn">Comentar 💬</button>
+        </form>
+
+        <!-- Comments Feed -->
+        <div class="comments-list">
+          @for (c of article()?.comments; track c.id) {
+            <div class="comment-card anim-slide-up">
+              <img [src]="c.avatarUrl" [alt]="c.author" class="comment-avatar">
+              <div class="comment-content-box">
+                <div class="comment-meta">
+                  <span class="comment-author-name">{{ c.author }}</span>
+                  <span class="comment-time">{{ c.createdAt }}</span>
+                </div>
+                <p class="comment-text-body">{{ c.content }}</p>
+                <div class="comment-actions">
+                  <button (click)="likeComment(c.id)" class="comment-like-btn">
+                    👍 Curtir ({{ c.likes }})
+                  </button>
+                </div>
+              </div>
+            </div>
+          } @empty {
+            <p class="no-comments">Seja o primeiro a comentar neste post! 🚀</p>
+          }
+        </div>
+      </section>
+
+      <div class="back-home-wrapper">
+        <a routerLink="/" class="back-home-link">← Voltar para todos os Artigos</a>
+      </div>
+    }
+
+  </div>
+</div>

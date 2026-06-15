@@ -1,0 +1,70 @@
+<header class="navbar">
+  <div class="nav-container">
+    <!-- Logo -->
+    <a routerLink="/" class="nav-brand" (click)="clearSearch()">
+      <div class="logo-box">
+        <span class="logo-text">BuzzFeed</span>
+      </div>
+    </a>
+
+    <!-- Desktop Menu Links -->
+    <nav class="nav-menu" [class.mobile-active]="mobileMenuOpen">
+      <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}" (click)="mobileMenuOpen = false" class="nav-link">Home</a>
+      <a routerLink="/" [queryParams]="{filter: 'quizzes'}" (click)="mobileMenuOpen = false" class="nav-link">Quizzes</a>
+      <a routerLink="/" [queryParams]="{filter: 'listicles'}" (click)="mobileMenuOpen = false" class="nav-link">Artigos</a>
+      <a routerLink="/criar" routerLinkActive="active" (click)="mobileMenuOpen = false" class="nav-link btn-create">Criar Quiz ⚡</a>
+    </nav>
+
+    <!-- Search & Theme Actions -->
+    <div class="nav-actions">
+      <div class="search-wrapper">
+        <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+        <input 
+          type="text" 
+          placeholder="Buscar no BuzzFeed..." 
+          [value]="buzzService.searchQuery()" 
+          (input)="onSearchChange($event)"
+          class="search-input"
+        >
+        @if (buzzService.searchQuery()) {
+          <button (click)="clearSearch()" class="clear-search-btn">
+            &times;
+          </button>
+        }
+      </div>
+
+      <!-- Theme Switcher -->
+      <button (click)="toggleDarkMode()" class="theme-toggle" [title]="isDarkMode ? 'Mudar para modo claro' : 'Mudar para modo escuro'">
+        @if (isDarkMode) {
+          <!-- Sun Icon -->
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="theme-icon">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line>
+            <line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+          </svg>
+        } @else {
+          <!-- Moon Icon -->
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="theme-icon">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        }
+      </button>
+
+      <!-- Mobile Burger Menu Button -->
+      <button class="burger-menu" (click)="toggleMobileMenu()" [class.active]="mobileMenuOpen">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+    </div>
+  </div>
+</header>

@@ -1,0 +1,185 @@
+<div class="creator-page anim-fade-in">
+  <div class="container container-creator">
+    
+    <!-- Title & Intro -->
+    <div class="creator-header">
+      <h1>Criar Novo Quiz ⚡</h1>
+      <p>Crie um teste de personalidade único e jogue instantaneamente.</p>
+    </div>
+
+    <!-- Step Indicator Bar -->
+    <div class="step-indicator">
+      <div class="step" [class.active]="currentStep() >= 1">
+        <span class="step-num">1</span>
+        <span class="step-label">Básico</span>
+      </div>
+      <div class="step-line" [class.active]="currentStep() >= 2"></div>
+      <div class="step" [class.active]="currentStep() >= 2">
+        <span class="step-num">2</span>
+        <span class="step-label">Resultados</span>
+      </div>
+      <div class="step-line" [class.active]="currentStep() >= 3"></div>
+      <div class="step" [class.active]="currentStep() >= 3">
+        <span class="step-num">3</span>
+        <span class="step-label">Perguntas</span>
+      </div>
+    </div>
+
+    <!-- Form Box wrapper -->
+    <div class="form-wrapper">
+      
+      <!-- STEP 1: Basic Information -->
+      @if (currentStep() === 1) {
+        <div class="form-step anim-slide-up">
+          <h2>1. Informações do Quiz</h2>
+          
+          <div class="form-group">
+            <label for="quizTitle">Título Chamativo (Clickbait) *</label>
+            <input type="text" id="quizTitle" [(ngModel)]="quizTitle" placeholder="Ex: Qual meme clássico descreve sua alma?" class="form-control">
+          </div>
+
+          <div class="form-group">
+            <label for="quizDesc">Descrição Curta</label>
+            <textarea id="quizDesc" [(ngModel)]="quizDescription" placeholder="Diga aos jogadores sobre o que é este teste..." class="form-control" rows="3"></textarea>
+          </div>
+
+          <div class="form-group">
+            <label for="quizCategory">Categoria Principal</label>
+            <select id="quizCategory" [(ngModel)]="quizCategory" class="form-control">
+              <option value="quiz">Quizzes Gerais</option>
+              <option value="trending">Trending (Em Alta)</option>
+              <option value="celeb">Celebridades</option>
+              <option value="life">Estilo de Vida</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="quizImg">URL da Imagem de Capa</label>
+            <input type="text" id="quizImg" [(ngModel)]="quizImageUrl" placeholder="Cole o link de uma imagem do Unsplash..." class="form-control">
+            @if (quizImageUrl) {
+              <div class="image-preview">
+                <img [src]="quizImageUrl" alt="Preview Capa">
+              </div>
+            }
+          </div>
+        </div>
+      }
+
+      <!-- STEP 2: Results List -->
+      @if (currentStep() === 2) {
+        <div class="form-step anim-slide-up">
+          <h2>2. Resultados Possíveis</h2>
+          <p class="subtitle">Defina as personalidades/resultados que as pessoas podem tirar ao terminar o quiz.</p>
+
+          @for (res of resultsList; track $index; let idx = $index) {
+            <div class="result-builder-card">
+              <div class="card-header-builder">
+                <h3>Resultado {{ String.fromCharCode(65 + idx) }}</h3>
+                <button type="button" (click)="removeResult(idx)" class="remove-btn-builder">&times; Remover</button>
+              </div>
+
+              <div class="form-group">
+                <label>Título do Resultado *</label>
+                <input type="text" [(ngModel)]="res.title" placeholder="Ex: Você é o meme do Gato no Teclado!" class="form-control">
+              </div>
+
+              <div class="form-group">
+                <label>Descrição do Resultado</label>
+                <textarea [(ngModel)]="res.description" placeholder="Explique o que isso significa sobre a pessoa..." class="form-control" rows="3"></textarea>
+              </div>
+
+              <div class="form-group">
+                <label>URL da Imagem do Resultado</label>
+                <input type="text" [(ngModel)]="res.imageUrl" placeholder="Cole o link da imagem..." class="form-control">
+                @if (res.imageUrl) {
+                  <div class="image-preview preview-sm">
+                    <img [src]="res.imageUrl" alt="Preview Resultado">
+                  </div>
+                }
+              </div>
+            </div>
+          }
+
+          <button type="button" (click)="addResult()" class="btn-add-builder">+ Adicionar Novo Resultado</button>
+        </div>
+      }
+
+      <!-- STEP 3: Questions List -->
+      @if (currentStep() === 3) {
+        <div class="form-step anim-slide-up">
+          <h2>3. Perguntas e Opções</h2>
+          <p class="subtitle">Insira as perguntas do teste e defina qual resultado cada resposta pontua.</p>
+
+          @for (q of questionsList; track $index; let qIdx = $index) {
+            <div class="question-builder-card">
+              <div class="card-header-builder">
+                <h3>Pergunta {{ qIdx + 1 }}</h3>
+                <button type="button" (click)="removeQuestion(qIdx)" class="remove-btn-builder">&times; Excluir Pergunta</button>
+              </div>
+
+              <div class="form-group">
+                <label>Texto da Pergunta *</label>
+                <input type="text" [(ngModel)]="q.questionText" placeholder="Ex: Escolha um tipo de clima:" class="form-control">
+              </div>
+
+              <h4 class="options-builder-title">Opções de Resposta (Mínimo 2, Máximo 4)</h4>
+              
+              <div class="options-builder-grid">
+                @for (opt of q.options; track $index; let optIdx = $index) {
+                  <div class="option-builder-card">
+                    <div class="option-header-builder">
+                      <h5>Opção {{ optIdx + 1 }}</h5>
+                      <button type="button" (click)="removeOption(qIdx, optIdx)" class="btn-remove-opt">&times;</button>
+                    </div>
+
+                    <div class="form-group form-group-sm">
+                      <label>Texto da Opção</label>
+                      <input type="text" [(ngModel)]="opt.optionText" placeholder="Ex: Chuva com café" class="form-control">
+                    </div>
+
+                    <div class="form-group form-group-sm">
+                      <label>URL da Foto</label>
+                      <input type="text" [(ngModel)]="opt.imageUrl" placeholder="Link da foto..." class="form-control">
+                    </div>
+
+                    <div class="form-group form-group-sm">
+                      <label>Pontua para:</label>
+                      <select [(ngModel)]="opt.resultIndex" class="form-control">
+                        @for (r of resultsList; track $index; let rIdx = $index) {
+                          <option [value]="rIdx">{{ r.title }}</option>
+                        }
+                      </select>
+                    </div>
+                  </div>
+                }
+              </div>
+
+              @if (q.options.length < 4) {
+                <button type="button" (click)="addOption(qIdx)" class="btn-add-option">+ Adicionar Opção</button>
+              }
+            </div>
+          }
+
+          <button type="button" (click)="addQuestion()" class="btn-add-builder">+ Adicionar Nova Pergunta</button>
+        </div>
+      }
+
+    </div>
+
+    <!-- Form Navigation Buttons -->
+    <div class="creator-footer">
+      @if (currentStep() > 1) {
+        <button type="button" (click)="prevStep()" class="btn-nav-prev">← Voltar</button>
+      } @else {
+        <a routerLink="/" class="btn-nav-cancel">Cancelar</a>
+      }
+
+      @if (currentStep() < 3) {
+        <button type="button" (click)="nextStep()" class="btn-nav-next">Próximo Passo →</button>
+      } @else {
+        <button type="button" (click)="saveQuiz()" class="btn-nav-save">Finalizar e Salvar Quiz! 🚀</button>
+      }
+    </div>
+
+  </div>
+</div>

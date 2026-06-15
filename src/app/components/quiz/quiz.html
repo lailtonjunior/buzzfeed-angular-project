@@ -1,0 +1,91 @@
+<div class="quiz-page anim-fade-in">
+  <div class="container container-quiz">
+    
+    @if (!quiz()) {
+      <!-- Quiz not found -->
+      <div class="quiz-not-found anim-slide-up">
+        <h2>Quiz não encontrado 😢</h2>
+        <p>Esse quiz pode ter sido removido ou o link está incorreto.</p>
+        <a routerLink="/" class="back-btn">Voltar para a Home</a>
+      </div>
+    } @else {
+      
+      <!-- Top Header -->
+      <div class="quiz-header">
+        <span class="badge badge-red">{{ quiz()?.category | uppercase }}</span>
+        <h1>{{ quiz()?.title }}</h1>
+        <p class="quiz-author">Criado por <b>{{ quiz()?.author }}</b> em {{ quiz()?.createdAt }}</p>
+      </div>
+
+      @if (!quizFinished()) {
+        <!-- Dynamic Progress Bar -->
+        <div class="progress-container">
+          <div class="progress-bar" [style.width.%]="progressPercent()"></div>
+          <span class="progress-text">Pergunta {{ currentQuestionIndex() + 1 }} de {{ quiz()?.questions?.length }}</span>
+        </div>
+
+        <!-- Current Question Container -->
+        @if (quiz()?.questions; as questions) {
+          @if (questions[currentQuestionIndex()]; as q) {
+            <section class="question-section anim-slide-up">
+              <h2 class="question-text">{{ q.questionText }}</h2>
+              
+              <!-- Options Grid Layout -->
+              <div class="options-grid">
+                @for (opt of q.options; track opt.optionText) {
+                  <button 
+                    (click)="selectOption(opt)" 
+                    class="option-card"
+                    [class.selected]="selectedOption() === opt"
+                    [class.dimmed]="selectedOption() !== null && selectedOption() !== opt"
+                    [class.trivia-correct]="selectedOption() !== null && quiz()?.type === 'trivia' && opt.isCorrect"
+                    [class.trivia-incorrect]="selectedOption() === opt && quiz()?.type === 'trivia' && !opt.isCorrect"
+                    [disabled]="selectedOption() !== null"
+                  >
+                    <div class="option-img-wrapper">
+                      <img [src]="opt.imageUrl" [alt]="opt.optionText" class="option-img" loading="lazy">
+                    </div>
+                    <div class="option-label">
+                      <span>{{ opt.optionText }}</span>
+                    </div>
+                  </button>
+                }
+              </div>
+            </section>
+          }
+        }
+      } @else {
+        <!-- Quiz Results Page -->
+        <section class="result-section anim-pop-in">
+          <div class="result-banner">
+            <span class="result-badge">SEU RESULTADO 🤩</span>
+            <h2 class="result-title">{{ finalResult()?.title }}</h2>
+          </div>
+          
+          <div class="result-card">
+            <div class="result-img-wrapper">
+              <img [src]="finalResult()?.imageUrl" [alt]="finalResult()?.title" class="result-img">
+            </div>
+            <div class="result-body">
+              <p class="result-desc">{{ finalResult()?.description }}</p>
+              
+              <div class="result-actions">
+                <button (click)="shareResult()" class="action-btn-share">
+                  Copiar Link do Resultado 🔗
+                </button>
+                <button (click)="resetQuizState()" class="action-btn-retry">
+                  Refazer Teste 🔄
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="back-home-wrapper">
+            <a routerLink="/" class="back-home-link">← Voltar para todos os Quizzes</a>
+          </div>
+        </section>
+      }
+    }
+
+  </div>
+</div>
